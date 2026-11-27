@@ -1,36 +1,57 @@
 # The Arcade
 
-Xuanye Zeng's personal site and game arcade, built for Project 2 of the web
-development course. It is a SvelteKit app holding a mini crossword and 2048,
-plus the about and contact pages carried over from Project 1.
+Xuanye Zeng's personal site and game arcade, built for the web development
+course. It is a SvelteKit app holding a mini crossword, 2048 and two-player
+Battleship, plus the about and contact pages carried over from Project 1.
 
-The rules of 2048 are not in this repository. They live in
+The game rules are not in this repository. They live in
 [`@xuanye-zeng/arcade-core`](https://www.npmjs.com/package/@xuanye-zeng/arcade-core),
 a package of pure functions that this app installs from npm like any other
-dependency.
+dependency. Battleship games, accounts and sessions are kept by a separate
+Hono API, [`arcade-api`](https://github.com/Xuanye-Zeng/arcade-api).
 
-- **Live site:** https://xuanye-zeng.github.io/arcade/
+- **Live site:** on Render (address in the course submission)
 - **Package repository:** https://github.com/Xuanye-Zeng/arcade-core
+- **API repository:** https://github.com/Xuanye-Zeng/arcade-api
 
 ## Running it
 
+The crossword and 2048 work on their own. Battleship and logging in need the
+API running too (see the `arcade-api` README).
+
 ```sh
 npm install
-npm run dev      # development server
-npm test         # the tile tests, in plain Node
-npm run build    # static build into build/
-npm run preview  # serve the built site
+cp .env.example .env   # API_URL=http://localhost:3000
+npm run dev            # development server
+npm test               # the tile tests, in plain Node
+npm run build          # Node server into build/
+npm start              # run the built server
 ```
 
-Needs Node 18 or newer.
+Needs Node 22 or newer.
+
+| Variable | What it is |
+| --- | --- |
+| `API_URL` | Base address of the API, no trailing slash. Server-side only. |
+| `ORIGIN` | The site's public address, e.g. `https://arcade.onrender.com`. adapter-node needs it behind Render's proxy, or form posts fail the cross-site check. |
+| `BODY_SIZE_LIMIT` | `6M`, so a 5 MB profile picture fits. The default is 512 KB. |
+
+## Deploying
+
+`render.yaml` describes a Render web service: `npm ci && npm test && npm run
+build`, then `node build`. Set `API_URL` and `ORIGIN` on the dashboard. GitHub
+Actions only runs the tests and a build now; Render does the deploy.
 
 ## Pages
 
 | Path | Page |
 | --- | --- |
-| `/` | Front page: both games, a short intro and the best score so far |
+| `/` | Front page: the games, a short intro and the best 2048 score so far |
 | `/crossword/` | The Mini, a 5×5 crossword |
 | `/2048/` | 2048 |
+| `/games/battleship/` | Your games, games waiting for a second player, and recently finished ones |
+| `/games/battleship/[id]/` | One game |
+| `/login/`, `/register/` | Accounts. `/logout/` takes a POST from the header. |
 | `/about/` | Experience, projects, education and skills |
 | `/contact/` | Email, GitHub, LinkedIn and location |
 
@@ -38,11 +59,20 @@ Needs Node 18 or newer.
 
 ```
 src/
-  app.css                     design tokens, base elements, buttons
+  app.css                     design tokens, base elements, buttons, forms
   app.html                    the shell
+  hooks.server.js             reads the session cookie, asks the API who it is
   routes/                     one folder per page, thin files
+    avatars/[id]/+server.js   profile pictures, proxied from the API
+    games/battleship/         the game list and the game page
+    login/ register/ logout/
   lib/
+    server/
+      api.js                  the only code that calls the API
+      session.js              the session cookie
+    battleship.js             square names (C4), small helpers for the pages
     components/               site chrome and page parts
+      battleship/             board, markers, fleet status, legend, game rows
       crossword/              the crossword, split into four components
       game2048/               the board, tiles, score, arrow pad, seed form
     data/                     nav links, the crossword grid, profile, contact
@@ -55,6 +85,55 @@ src/
 static/                       sprite, favicon, portraits, previews
 test/tiles.test.js            node --test
 ```
+
+## Battleship
+
+Everything that decides the game happens on the API: where the ships go, whose
+turn it is, whether a shot hits, and when it's over. This app shows the result
+and sends clicks.
+
+**No API calls from the browser.** `src/lib/server/api.js` is the only place
+that calls the API, and SvelteKit won't let browser code import anything under
+`$lib/server`. Pages get their data from `load` functions and change things
+through form actions. Even avatar images go through `/avatars/[id]`.
+
+**Sessions.** Logging in gets a token from the API. It goes into an httpOnly,
+SameSite=Lax cookie (Secure in production), so page scripts can't read it.
+`hooks.server.js` sends it back to `GET /api/auth/me` on each request to fill
+in `locals.user` for the header. Logging out deletes the session on the API
+and clears the cookie.
+
+**The board.** Each square of the board you shoot at is a submit button named
+`target` with the value `x,y`, inside a form that posts to `?/fire`. That
+works with no JavaScript at all; with it, `use:enhance` sends the shot without
+reloading the page. `isValidShot` from the package marks squares that can't be
+fired at, so a repeat click never leaves the browser (the API would answer 409
+anyway).
+
+**Loading, errors and empty lists.** The game list's `load` returns its API
+call as an unresolved promise, so the page shows placeholder rows while it
+loads, an error with a Try again button if it fails, and a sentence for each
+empty list. Buttons say what they're doing while a request is out ("Firing",
+"Joining"). Any page load shows a bar at the top after 150ms. Errors from the
+API (401, 403, 404, 503) land on `+error.svelte`, which offers a login link
+for 401.
+
+**Polling.** While it's the other player's move, or nobody has joined yet, the
+game page calls `invalidate('app:game')` every 15 seconds. That re-runs the
+page's `load` and updates the boards in place, without reloading the page,
+and skips the check while the tab is hidden. There's also a Check now button.
+
+**Animations.** New marks animate in: a miss ripples out, a hit bursts, and
+when a ship sinks, every square of it turns over to an X while the hull
+darkens. They are Svelte `in:` transitions, so they only play for marks that
+appear after the page loads (your own shot, or one that polling picked up),
+never for the marks already on the board. With reduced motion turned on, they
+don't play at all.
+
+**Profile pictures.** Register takes an optional picture. The API crops it to
+100×100 WebP and stores it in Postgres; it's shown at 50×50 in the header,
+the game lists and the game page. Without one, you get your first initial on a
+blue square.
 
 ## 2048
 
@@ -106,15 +185,25 @@ mean renumbering clues by hand.
 
 - Every page is usable with a keyboard alone, with a visible focus ring and a
   skip link as the first stop.
+- The Battleship board is a grid with one square in the tab order. Arrow keys
+  move, Home and End jump to the ends of a row, Enter or Space fires. Focus
+  stays on the square after a shot, and every square has a label like
+  "C4, hit" or "B7, Cruiser, sunk".
+- Miss, hit and sunk are different shapes (a ring, a starburst, an X on a dark
+  hull), so color is never the only difference. A key under the boards says
+  which is which.
 - Score and game-over changes are announced through an `aria-live` region, and
   so is the crossword's solved state.
 - All text clears 4.5:1, including the tile numbers on their coloured
-  backgrounds, in both light and dark mode.
-- Lighthouse accessibility is 100 on all five routes.
-- Both games work from 320px up.
+  backgrounds and the Battleship marks on water and on ships, in both light
+  and dark mode.
+- Lighthouse accessibility is 100 on the home, crossword, 2048, login,
+  register, game list and game pages (the game page logged in, at 320px too).
+- Every game works from 320px up.
 
 ## Credits
 
 - Game logic: [`@xuanye-zeng/arcade-core`](https://www.npmjs.com/package/@xuanye-zeng/arcade-core), written for this project.
+- Backend: [`arcade-api`](https://github.com/Xuanye-Zeng/arcade-api), written for this project.
 - Fonts: [Newsreader](https://fonts.google.com/specimen/Newsreader) and [Libre Franklin](https://fonts.google.com/specimen/Libre+Franklin), via Google Fonts (SIL Open Font License).
 - GitHub and LinkedIn icons: [Simple Icons](https://simpleicons.org/) (CC0). All other icons and images are original SVG.

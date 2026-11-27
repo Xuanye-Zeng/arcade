@@ -24,7 +24,8 @@
 <section class="lead" aria-labelledby="lead-title">
   <h1 id="lead-title">The Arcade</h1>
   <p class="deck">
-    A few small browser games I&rsquo;m building this semester: a mini crossword and 2048.
+    A few small browser games I&rsquo;m building this semester: a mini crossword, 2048 and
+    two-player Battleship.
   </p>
 </section>
 
@@ -61,12 +62,27 @@
       </p>
     </GameCard>
 
+    <GameCard
+      kicker="Game No. 3"
+      title="Battleship"
+      meta="10×10 · two players"
+      preview="{base}/images/battleship-preview.svg"
+      previewAlt="Preview of a Battleship board: a ten-by-ten grid with two ships, one sunk ship, a few misses and two hits."
+      href="/games/battleship/"
+      cta="Play Battleship"
+    >
+      <p>
+        Play against another person. The server places both fleets at random, and you take turns
+        firing until one fleet is gone. You need an account to play.
+      </p>
+    </GameCard>
+
     <section class="story story--notes" aria-labelledby="notes-title">
       <p class="kicker">Behind the games</p>
       <h2 id="notes-title">How it works</h2>
       <p>
-        The site is a SvelteKit app, and the rules of 2048 live in a package of their own so the
-        board logic can be tested without a browser.
+        The site is a SvelteKit app. The rules of 2048 and Battleship live in a package of their
+        own, so the board logic can be tested without a browser.
       </p>
       <ul class="notes-list">
         <li>
@@ -78,6 +94,10 @@
           so tiles slide instead of flicker.
         </li>
         <li>The crossword is a Svelte component now, rather than the CSS-only form it started as.</li>
+        <li>
+          Battleship games live in a Postgres database behind a small Hono API. The browser only
+          talks to the SvelteKit server, and the server talks to the API.
+        </li>
       </ul>
       <p>
         <a class="source-link" href="https://www.npmjs.com/package/@xuanye-zeng/arcade-core">

@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 212 212" width="212" height="212">
+  <style>
+    .line { fill: #1a1a1a; }
+    .water { fill: #ffffff; }
+    .hull { fill: #dce5fa; stroke: #1e4fbf; stroke-width: 2; }
+    .sunk { fill: #1a1a1a; }
+    .x { stroke: #faf8f3; stroke-width: 2.5; stroke-linecap: round; fill: none; }
+    .miss { fill: #5c574d; }
+    .ring { fill: none; stroke: #5c574d; stroke-width: 1.2; }
+    .hit { fill: #b42318; }
+    @media (prefers-color-scheme: dark) {
+      .line { fill: #857e72; }
+      .water { fill: #24221e; }
+      .hull { fill: #26355a; stroke: #8fb0ff; }
+      .sunk { fill: #ede9e0; }
+      .x { stroke: #161513; }
+      .miss { fill: #aea798; }
+      .ring { stroke: #aea798; }
+      .hit { fill: #ff8b7e; }
+    }
+  </style>
+  <rect class="line" width="212" height="212"/>
+  <rect class="water" x="2" y="2" width="19" height="19"/>
+  <rect class="water" x="23" y="2" width="19" height="19"/>
+  <rect class="water" x="44" y="2" width="19" height="19"/>
+  <rect class="water" x="65" y="2" width="19" height="19"/>
+  <rect class="water" x="86" y="2" width="19" height="19"/>
+  <rect class="water" x="107" y="2" width="19" height="19"/>
+  <rect class="water" x="128" y="2" width="19" height="19"/>
+  <rect class="water" x="149" y="2" width="19" height="19"/>
+  <rect class="water" x="170" y="2" width="19" height="19"/>
+  <rect class="water" x="191" y="2" width="19" height="19"/>
+  <rect class="water" x="2" y="23" width="19" height="19"/>
+  <rect class="water" x="23" y="23" width="19" height="19"/>
+  <rect class="water" x="44" y="23" width="19" height="19"/>
+  <rect class="water" x="65" y="23" width="19" height="19"/>
+  <rect class="water" x="86" y="23" width="19" height="19"/>
+  <rect class="water" x="107" y="23" width="19" height="19"/>
+  <rect class="water" x="128" y="23" width="19" height="19"/>
+  <rect class="water" x="149" y="23" width="19" height="19"/>
+  <rect class="water" x="170" y="23" width="19" height="19"/>
+  <rect class="water" x="191" y="23" width="19" height="19"/>
+  <rect class="water" x="2" y="44" width="19" height="19"/>
+  <rect class="water" x="23" y="44" width="19" height="19"/>
+  <rect class="water" x="44" y="44" width="19" height="19"/>
+  <rect class="water" x="65" y="44" width="19" height="19"/>
+  <rect class="water" x="86" y="44" width="19" height="19"/>
+  <rect class="water" x="107" y="44" width="19" height="19"/>
+  <rect class="water" x="128" y="44" width="19" height="19"/>
+  <rect class="water" x="149" y="44" width="19" height="19"/>
+  <rect class="water" x="170" y="44" width="19" height="19"/>
+  <rect class="water" x="191" y="44" width="19" height="19"/>
+  <rect class="water" x="2" y="65" width="19" height="19"/>
+  <rect class="water" x="23" y="65" width="19" height="19"/>
+  <rect class="water" x="44" y="65" width="19" height="19"/>
+  <rect class="water" x="65" y="65" width="19" height="19"/>
+  <rect class="water" x="86" y="65" width="19" height="19"/>
+  <rect class="water" x="107" y="65" width="19" height="19"/>
+  <rect class="water" x="128" y="65" width="19" height="19"/>
+  <rect class="water" x="149" y="65" width="19" height="19"/>
+  <rect class="water" x="170" y="65" width="19" height="19"/>
+  <rect class="water" x="191" y="65" width="19" height="19"/>
+  <rect class="water" x="2" y="86" width="19" height="19"/>
+  <rect class="water" x="23" y="86" width="19" height="19"/>
+  <rect class="water" x="44" y="86" width="19" height="19"/>
+  <rect class="water" x="65" y="86" width="19" height="19"/>
+  <rect class="water" x="86" y="86" width="19" height="19"/>
+  <rect class="water" x="107" y="86" width="19" height="19"/>
+  <rect class="water" x="128" y="86" width="19" height="19"/>
+  <rect class="water" x="149" y="86" width="19" height="19"/>
+  <rect class="water" x="170" y="86" width="19" height="19"/>
+  <rect class="water" x="191" y="86" width="19" height="19"/>
+  <rect class="water" x="2" y="107" width="19" height="19"/>
+  <rect class="water" x="23" y="107" width="19" height="19"/>
+  <rect class="water" x="44" y="107" width="19" height="19"/>
+  <rect class="water" x="65" y="107" width="19" height="19"/>
+  <rect class="water" x="86" y="107" width="19" height="19"/>
+  <rect class="water" x="107" y="107" width="19" height="19"/>
+  <rect class="water" x="128" y="107" width="19" height="19"/>
+  <rect class="water" x="149" y="107" width="19" height="19"/>
+  <rect class="water" x="170" y="107" width="19" height="19"/>
+  <rect class="water" x="191" y="107" width="19" height="19"/>
+  <rect class="water" x="2" y="128" width="19" height="19"/>
+  <rect class="water" x="23" y="128" width="19" height="19"/>
+  <rect class="water" x="44" y="128" width="19" height="19"/>
+  <rect class="water" x="65" y="128" width="19" height="19"/>
+  <rect class="water" x="86" y="128" width="19" height="19"/>
+  <rect class="water" x="107" y="128" width="19" height="19"/>
+  <rect class="water" x="128" y="128" width="19" height="19"/>
+  <rect class="water" x="149" y="128" width="19" height="19"/>
+  <rect class="water" x="170" y="128" width="19" height="19"/>
+  <rect class="water" x="191" y="128" width="19" height="19"/>
+  <rect class="water" x="2" y="149" width="19" height="19"/>
+  <rect class="water" x="23" y="149" width="19" height="19"/>
+  <rect class="water" x="44" y="149" width="19" height="19"/>
+  <rect class="water" x="65" y="149" width="19" height="19"/>
+  <rect class="water" x="86" y="149" width="19" height="19"/>
+  <rect class="water" x="107" y="149" width="19" height="19"/>
+  <rect class="water" x="128" y="149" width="19" height="19"/>
+  <rect class="water" x="149" y="149" width="19" height="19"/>
+  <rect class="water" x="170" y="149" width="19" height="19"/>
+  <rect class="water" x="191" y="149" width="19" height="19"/>
+  <rect class="water" x="2" y="170" width="19" height="19"/>
+  <rect class="water" x="23" y="170" width="19" height="19"/>
+  <rect class="water" x="44" y="170" width="19" height="19"/>
+  <rect class="water" x="65" y="170" width="19" height="19"/>
+  <rect class="water" x="86" y="170" width="19" height="19"/>
+  <rect class="water" x="107" y="170" width="19" height="19"/>
+  <rect class="water" x="128" y="170" width="19" height="19"/>
+  <rect class="water" x="149" y="170" width="19" height="19"/>
+  <rect class="water" x="170" y="170" width="19" height="19"/>
+  <rect class="water" x="191" y="170" width="19" height="19"/>
+  <rect class="water" x="2" y="191" width="19" height="19"/>
+  <rect class="water" x="23" y="191" width="19" height="19"/>
+  <rect class="water" x="44" y="191" width="19" height="19"/>
+  <rect class="water" x="65" y="191" width="19" height="19"/>
+  <rect class="water" x="86" y="191" width="19" height="19"/>
+  <rect class="water" x="107" y="191" width="19" height="19"/>
+  <rect class="water" x="128" y="191" width="19" height="19"/>
+  <rect class="water" x="149" y="191" width="19" height="19"/>
+  <rect class="water" x="170" y="191" width="19" height="19"/>
+  <rect class="water" x="191" y="191" width="19" height="19"/>
+  <rect class="hull" x="26" y="26" width="76" height="13" rx="6"/>
+  <rect class="hull" x="152" y="47" width="13" height="97" rx="6"/>
+  <rect class="sunk" x="47" y="131" width="55" height="13" rx="6"/>
+  <path class="x" d="M49.5 133.5l8 8M57.5 133.5l-8 8"/>
+  <path class="x" d="M70.5 133.5l8 8M78.5 133.5l-8 8"/>
+  <path class="x" d="M91.5 133.5l8 8M99.5 133.5l-8 8"/>
+  <circle class="miss" cx="11.5" cy="95.5" r="2.2"/>
+  <circle class="ring" cx="11.5" cy="95.5" r="5.5"/>
+  <circle class="miss" cx="116.5" cy="74.5" r="2.2"/>
+  <circle class="ring" cx="116.5" cy="74.5" r="5.5"/>
+  <circle class="miss" cx="95.5" cy="179.5" r="2.2"/>
+  <circle class="ring" cx="95.5" cy="179.5" r="5.5"/>
+  <circle class="miss" cx="200.5" cy="11.5" r="2.2"/>
+  <circle class="ring" cx="200.5" cy="11.5" r="5.5"/>
+  <circle class="miss" cx="32.5" cy="200.5" r="2.2"/>
+  <circle class="ring" cx="32.5" cy="200.5" r="5.5"/>
+  <circle class="miss" cx="137.5" cy="137.5" r="2.2"/>
+  <circle class="ring" cx="137.5" cy="137.5" r="5.5"/>
+  <path class="hit" d="M53.5 25.0L54.6 29.7L58.8 27.2L56.3 31.4L61.0 32.5L56.3 33.6L58.8 37.8L54.6 35.3L53.5 40.0L52.4 35.3L48.2 37.8L50.7 33.6L46.0 32.5L50.7 31.4L48.2 27.2L52.4 29.7Z"/>
+  <path class="hit" d="M158.5 88.0L159.6 92.7L163.8 90.2L161.3 94.4L166.0 95.5L161.3 96.6L163.8 100.8L159.6 98.3L158.5 103.0L157.4 98.3L153.2 100.8L155.7 96.6L151.0 95.5L155.7 94.4L153.2 90.2L157.4 92.7Z"/>
+</svg>
