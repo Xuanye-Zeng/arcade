@@ -5,7 +5,7 @@ export function load({ locals }) {
   // Not awaited, so the page can show its loading state while the list is on
   // its way. A failure rejects the promise and the page shows its error state.
   const games = api('/api/games', { token: locals.token }).then((result) => {
-    if (!result.ok) error(result.status, apiMessage(result, 'Could not load the games.'));
+    if (!result.ok) error(result.status, apiMessage(result, 'Try again in a moment.'));
     return result.data;
   });
 
