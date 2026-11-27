@@ -4,20 +4,40 @@ import { env } from '$env/dynamic/private';
 // Everything in $lib/server is off-limits to browser code, which is what keeps
 // every call to the API on the SvelteKit server.
 
+const ASLEEP =
+  "The game server isn't answering. On the free plan it sleeps when nobody is using it, so give it a minute and try again.";
+
+// On Render's free plan the API sleeps after 15 minutes without traffic.
+// While it starts back up, Render's proxy can answer with one of these
+// instead of passing the request on.
+const WAKING_UP = new Set([502, 503, 504]);
+const RETRIES = 4;
+const RETRY_DELAY_MS = 5000;
+
 /**
  * A raw fetch to the API. Only a network failure throws, as a 503.
+ *
+ * Reads are retried a few times while the API wakes up, so a cold start looks
+ * like a slow page instead of an error. Writes are sent once: a shot that timed
+ * out may still have landed, and sending it again would fire twice.
  * @param {string} path
  * @param {RequestInit} [init]
  */
 export async function request(path, init = {}) {
-  try {
-    return await fetch(`${env.API_URL}${path}`, init);
-  } catch (err) {
-    console.error(`API ${init.method ?? 'GET'} ${path} failed:`, err);
-    error(
-      503,
-      "The game server isn't answering. On the free plan it sleeps when nobody is using it, so give it a minute and try again."
-    );
+  const method = init.method ?? 'GET';
+  const retries = method === 'GET' ? RETRIES : 0;
+
+  for (let attempt = 0; ; attempt++) {
+    const last = attempt >= retries;
+    try {
+      const response = await fetch(`${env.API_URL}${path}`, init);
+      if (last || !WAKING_UP.has(response.status)) return response;
+      console.warn(`API ${method} ${path} answered ${response.status}, trying again`);
+    } catch (err) {
+      console.error(`API ${method} ${path} failed:`, err);
+      if (last) error(503, ASLEEP);
+    }
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
   }
 }
 
@@ -46,7 +66,11 @@ export async function api(path, { method = 'GET', token = null, body } = {}) {
   return { ok: response.ok, status: response.status, data };
 }
 
-/** The API's error sentence, or a fallback when it didn't send one. */
+/**
+ * The API's error sentence, or a fallback when it didn't send one. A 5xx with
+ * no sentence came from Render rather than the API, which means it's asleep.
+ */
 export function apiMessage(result, fallback) {
-  return result.data?.error ?? fallback;
+  if (result.data?.error) return result.data.error;
+  return result.status >= 500 ? ASLEEP : fallback;
 }
