@@ -30,7 +30,7 @@
       {#if user}
         <Avatar {user} />
         <span class="account__name">{user.username}</span>
-        <form method="POST" action="/logout/">
+        <form method="POST" action="/logout">
           <button class="account__button" type="submit">
             <Icon name="icon-logout" size="1.25rem" />
             <span class="account__label">Log out</span>
