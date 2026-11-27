@@ -1,0 +1,20 @@
+# Render Blueprint for the SvelteKit app. API_URL and ORIGIN are set on the
+# dashboard once both services have their onrender.com addresses.
+services:
+  - type: web
+    name: arcade
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm test && npm run build
+    startCommand: node build
+    envVars:
+      # https://<api-service>.onrender.com, no trailing slash
+      - key: API_URL
+        sync: false
+      # https://<this-service>.onrender.com. adapter-node needs it to know
+      # the public address, or form posts fail the cross-site check.
+      - key: ORIGIN
+        sync: false
+      # Room for a 5 MB profile picture (the default limit is 512 KB).
+      - key: BODY_SIZE_LIMIT
+        value: 6M

@@ -1,15 +1,13 @@
-import adapter from '@sveltejs/adapter-static';
+import adapter from '@sveltejs/adapter-node';
 
-// Every page is static, so the whole site is prerendered to plain HTML.
-// BASE_PATH lets the same build work at a domain root (Netlify, Vercel) and
-// under a repository subpath (GitHub Pages sets it to /arcade).
-const base = process.env.BASE_PATH ?? '';
+// adapter-node builds a Node server into build/, which Render runs with
+// `node build`. The site needs a server now: logins, games and every call to
+// the API go through it.
 
 /** @type {import('@sveltejs/kit').Config} */
 export default {
   kit: {
-    adapter: adapter({ fallback: '404.html' }),
-    paths: { base },
+    adapter: adapter(),
     alias: {
       $components: 'src/lib/components',
       $data: 'src/lib/data',
