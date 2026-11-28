@@ -11,13 +11,14 @@ const ASLEEP =
 // While it starts back up, Render's proxy can answer with one of these
 // instead of passing the request on.
 const WAKING_UP = new Set([502, 503, 504]);
-const RETRIES = 4;
+// A full cold start can take close to a minute, so keep trying that long.
+const RETRIES = 12;
 const RETRY_DELAY_MS = 5000;
 
 /**
  * A raw fetch to the API. Only a network failure throws, as a 503.
  *
- * Reads are retried a few times while the API wakes up, so a cold start looks
+ * Reads are retried for up to a minute while the API wakes up, so a cold start looks
  * like a slow page instead of an error. Writes are sent once: a shot that timed
  * out may still have landed, and sending it again would fire twice.
  * @param {string} path
