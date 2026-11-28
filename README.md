@@ -10,9 +10,13 @@ a package of pure functions that this app installs from npm like any other
 dependency. Battleship games, accounts and sessions are kept by a separate
 Hono API, [`arcade-api`](https://github.com/Xuanye-Zeng/arcade-api).
 
-- **Live site:** on Render (address in the course submission)
+- **Live site:** https://arcade-cjec.onrender.com
+- **Live API:** https://arcade-api-3l63.onrender.com
 - **Package repository:** https://github.com/Xuanye-Zeng/arcade-core
 - **API repository:** https://github.com/Xuanye-Zeng/arcade-api
+
+Both run on Render's free plan, which puts a service to sleep after 15
+minutes without visitors. The first page after that can take about a minute.
 
 ## Running it
 
