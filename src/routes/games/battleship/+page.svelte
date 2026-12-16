@@ -1,32 +1,34 @@
-<script>
+<script lang="ts">
   import { enhance } from '$app/forms';
   import { invalidateAll } from '$app/navigation';
   import GameRow from '$components/battleship/GameRow.svelte';
   import Icon from '$components/Icon.svelte';
+  import type { SubmitFunction } from '@sveltejs/kit';
+  import type { PageProps } from './$types';
 
-  let { data, form } = $props();
+  let { data, form }: PageProps = $props();
 
   const user = $derived(data.user);
   const back = encodeURIComponent('/games/battleship/');
 
   let creating = $state(false);
-  let joining = $state(null);
+  let joining = $state<string | null>(null);
 
-  function create() {
+  const create: SubmitFunction = () => {
     creating = true;
     return async ({ update }) => {
       await update();
       creating = false;
     };
-  }
+  };
 
-  function join({ formData }) {
-    joining = formData.get('game');
+  const join: SubmitFunction = ({ formData }) => {
+    joining = String(formData.get('game') ?? '');
     return async ({ update }) => {
       await update();
       joining = null;
     };
-  }
+  };
 </script>
 
 <svelte:head>

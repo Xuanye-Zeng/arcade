@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
   import Game2048 from '$components/game2048/Game2048.svelte';
 </script>
 

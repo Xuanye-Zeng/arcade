@@ -1,9 +1,9 @@
-<script>
+<script lang="ts">
   import { base } from '$app/paths';
   import ProjectCard from '$components/ProjectCard.svelte';
   import SkillList from '$components/SkillList.svelte';
   import TimelineEntry from '$components/TimelineEntry.svelte';
-  import { education, experience, projects, skills } from '$data/profile.js';
+  import { education, experience, projects, skills } from '$data/profile';
 </script>
 
 <svelte:head>

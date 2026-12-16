@@ -1,8 +1,9 @@
 import { redirect } from '@sveltejs/kit';
-import { api } from '$lib/server/api.js';
-import { clearSessionCookie } from '$lib/server/session.js';
+import { api } from '$lib/server/api';
+import { clearSessionCookie } from '$lib/server/session';
+import type { RequestHandler } from './$types';
 
-export async function POST({ locals, cookies }) {
+export const POST: RequestHandler = async ({ locals, cookies }) => {
   if (locals.token) {
     // Ends the session on the API side. The cookie goes either way, even if
     // the API can't be reached right now.
@@ -10,4 +11,4 @@ export async function POST({ locals, cookies }) {
   }
   clearSessionCookie(cookies);
   redirect(303, '/');
-}
+};

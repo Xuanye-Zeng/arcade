@@ -1,4 +1,5 @@
-<script>
+<script lang="ts">
+  import type { Snippet } from 'svelte';
   import { base } from '$app/paths';
   import Icon from './Icon.svelte';
 
@@ -6,7 +7,19 @@
    * One game on the front page. `note` is the optional line under the
    * heading, used to show the best score once there is one.
    */
-  let { kicker, title, meta, preview, previewAlt, href, cta, note = '', children } = $props();
+  interface Props {
+    kicker: string;
+    title: string;
+    meta: string;
+    preview: string;
+    previewAlt: string;
+    href: string;
+    cta: string;
+    note?: string;
+    children: Snippet;
+  }
+
+  let { kicker, title, meta, preview, previewAlt, href, cta, note = '', children }: Props = $props();
 </script>
 
 <article class="story">

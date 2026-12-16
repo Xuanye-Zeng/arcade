@@ -1,6 +1,6 @@
-<script>
+<script lang="ts">
   import { scale } from 'svelte/transition';
-  import { SIZE, answerKey, buildPuzzle } from '$data/crossword.js';
+  import { SIZE, answerKey, buildPuzzle, type PuzzleCell, type Word, type WordDirection } from '$data/crossword';
   import ClueList from './ClueList.svelte';
   import CrosswordCell from './CrosswordCell.svelte';
   import CurrentClue from './CurrentClue.svelte';
@@ -16,18 +16,18 @@
   // which way it is pointing, and the two display toggles.
   let letters = $state(Array(SIZE * SIZE).fill(''));
   let cursor = $state(playable[0].index);
-  let direction = $state('across');
+  let direction = $state<WordDirection>('across');
   let checking = $state(false);
   let revealed = $state(false);
 
   /** The live <input> for each square, so the cursor can move focus. */
-  const inputs = new Map();
+  const inputs = new Map<number, HTMLInputElement>();
 
   // A square always belongs to an across word and a down word in this grid,
   // but fall back to the other way round rather than trust that.
   const heading = $derived(cells[cursor][direction] ? direction : flip(direction));
-  const activeWord = $derived(byId.get(cells[cursor][heading]) ?? null);
-  const crossingWord = $derived(byId.get(cells[cursor][flip(heading)]) ?? null);
+  const activeWord = $derived(byId.get(cells[cursor][heading] ?? '') ?? null);
+  const crossingWord = $derived(byId.get(cells[cursor][flip(heading)] ?? '') ?? null);
   const activeCells = $derived(new Set(activeWord ? activeWord.cells : []));
 
   const solved = $derived(playable.every((cell) => letters[cell.index] === cell.answer));
@@ -51,28 +51,28 @@
           : ''
   );
 
-  function flip(value) {
+  function flip(value: WordDirection): WordDirection {
     return value === 'across' ? 'down' : 'across';
   }
 
-  function register(index, element) {
+  function register(index: number, element: HTMLInputElement | null) {
     if (element) inputs.set(index, element);
     else inputs.delete(index);
   }
 
-  function focusCell(index) {
+  function focusCell(index: number) {
     cursor = index;
     inputs.get(index)?.focus();
   }
 
   /** The square `step` places along the current word, or null at the end. */
-  function alongWord(index, step) {
+  function alongWord(index: number, step: number): number | null {
     if (!activeWord) return null;
     return activeWord.cells[activeWord.cells.indexOf(index) + step] ?? null;
   }
 
   /** The next square across or down, skipping black squares. */
-  function neighbour(index, axis, step) {
+  function neighbour(index: number, axis: WordDirection, step: number): number | null {
     let row = Math.floor(index / SIZE);
     let col = index % SIZE;
 
@@ -85,44 +85,45 @@
     }
   }
 
-  function label(cell) {
+  function label(cell: PuzzleCell) {
     const parts = [`Row ${cell.row + 1}, column ${cell.col + 1}`];
-    const a = byId.get(cell.across);
-    const d = byId.get(cell.down);
+    const a = cell.across ? byId.get(cell.across) : undefined;
+    const d = cell.down ? byId.get(cell.down) : undefined;
     if (a) parts.push(`${a.number} across, ${a.clue}`);
     if (d) parts.push(`${d.number} down, ${d.clue}`);
     return parts.join('. ');
   }
 
-  function markFor(cell) {
+  function markFor(cell: PuzzleCell): 'none' | 'correct' | 'wrong' {
     if (!checking || revealed || letters[cell.index] === '') return 'none';
     return letters[cell.index] === cell.answer ? 'correct' : 'wrong';
   }
 
   // -- things the squares and clues report back ----------------------------
 
-  function handleSelect(index) {
+  function handleSelect(index: number) {
     cursor = index;
   }
 
-  function handleLetter(index, letter) {
+  function handleLetter(index: number, letter: string) {
     if (revealed) return;
     letters[index] = letter;
     const next = alongWord(index, 1);
     if (next !== null) focusCell(next);
   }
 
-  function handleKey(index, event) {
-    const axes = {
+  function handleKey(index: number, event: KeyboardEvent) {
+    const axes: Record<string, [WordDirection, number]> = {
       ArrowUp: ['down', -1],
       ArrowDown: ['down', 1],
       ArrowLeft: ['across', -1],
       ArrowRight: ['across', 1]
     };
 
-    if (event.key in axes) {
+    const arrow = axes[event.key];
+    if (arrow) {
       event.preventDefault();
-      const [axis, step] = axes[event.key];
+      const [axis, step] = arrow;
       direction = axis;
       const target = neighbour(index, axis, step);
       if (target !== null) focusCell(target);
@@ -156,7 +157,7 @@
     }
   }
 
-  function pickWord(word) {
+  function pickWord(word: Word) {
     direction = word.direction;
     focusCell(word.cells[0]);
   }

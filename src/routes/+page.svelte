@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
   import { onMount } from 'svelte';
   import { base } from '$app/paths';
   import GameCard from '$components/GameCard.svelte';
@@ -24,8 +24,8 @@
 <section class="lead" aria-labelledby="lead-title">
   <h1 id="lead-title">The Arcade</h1>
   <p class="deck">
-    A few small browser games I&rsquo;m building this semester: a mini crossword, 2048 and
-    two-player Battleship.
+    A few small browser games I&rsquo;m building this semester: a mini crossword, 2048,
+    two-player Battleship and live Liar&rsquo;s Dice.
   </p>
 </section>
 
@@ -77,12 +77,27 @@
       </p>
     </GameCard>
 
+    <GameCard
+      kicker="Game No. 4"
+      title="Liar’s Dice"
+      meta="3 to 6 players · live"
+      preview="{base}/images/dice-preview.svg"
+      previewAlt="Preview of Liar's Dice: three hidden dice with question marks, a bid of four fives, and four of your own dice including a wild one."
+      href="/games/liars-dice/"
+      cta="Play Liar’s Dice"
+    >
+      <p>
+        Open a room, share the code, and bluff about what&rsquo;s under everyone&rsquo;s cups. Moves
+        show up for every player the moment they happen.
+      </p>
+    </GameCard>
+
     <section class="story story--notes" aria-labelledby="notes-title">
       <p class="kicker">Behind the games</p>
       <h2 id="notes-title">How it works</h2>
       <p>
-        The site is a SvelteKit app. The rules of 2048 and Battleship live in a package of their
-        own, so the board logic can be tested without a browser.
+        The site is a SvelteKit app written in TypeScript. The rules of every game live in a
+        package of their own, so they can be tested without a browser.
       </p>
       <ul class="notes-list">
         <li>
@@ -97,6 +112,11 @@
         <li>
           Battleship games live in a Postgres database behind a small Hono API. The browser only
           talks to the SvelteKit server, and the server talks to the API.
+        </li>
+        <li>
+          Liar&rsquo;s Dice runs over a WebSocket to the same API, which holds every live room in
+          memory and sends each player only their own dice. The message types come from the
+          package too, so both ends are checked by the same compiler.
         </li>
       </ul>
       <p>

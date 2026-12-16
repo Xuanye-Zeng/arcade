@@ -1,5 +1,6 @@
-<script>
+<script lang="ts">
   import { prefersReducedMotion } from 'svelte/motion';
+  import type { TransitionConfig } from 'svelte/transition';
 
   /**
    * The mark on a square: 'miss', 'hit', 'sunk' or 'target'. Each one is a
@@ -9,19 +10,19 @@
    * shot just fired, or one picked up by polling), not for marks that were
    * already there.
    */
-  let { kind } = $props();
+  let { kind }: { kind: 'miss' | 'hit' | 'sunk' | 'target' | null } = $props();
 
-  function splash(node, { duration = 450 } = {}) {
+  function splash(_node: Element, { duration = 450 } = {}): TransitionConfig {
     return {
       duration: prefersReducedMotion.current ? 0 : duration,
-      css: (t) => `transform: scale(${0.2 + 0.8 * t}); opacity: ${t};`
+      css: (t: number) => `transform: scale(${0.2 + 0.8 * t}); opacity: ${t};`
     };
   }
 
-  function blast(node, { duration = 500 } = {}) {
+  function blast(_node: Element, { duration = 500 } = {}): TransitionConfig {
     return {
       duration: prefersReducedMotion.current ? 0 : duration,
-      css: (t, u) => `transform: scale(${1 + u * 1.2}) rotate(${u * -60}deg); opacity: ${t};`
+      css: (t: number, u: number) => `transform: scale(${1 + u * 1.2}) rotate(${u * -60}deg); opacity: ${t};`
     };
   }
 </script>

@@ -1,9 +1,10 @@
-<script>
+<script lang="ts">
   import { SIZE } from '$state/game2048.svelte.js';
+  import type { Tile as TileState } from '$state/tiles';
   import Tile from './Tile.svelte';
 
   /** The board: a fixed grid of empty squares with the tiles floating over it. */
-  let { tiles } = $props();
+  let { tiles }: { tiles: TileState[] } = $props();
 
   // Every square is placed with the same arithmetic the tiles use, so the
   // holes always line up with what sits in them.

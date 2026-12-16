@@ -1,13 +1,10 @@
-// Types for what hooks.server.js puts on event.locals.
+// Types for what hooks.server.ts puts on event.locals.
+
+import type { Account } from '@xuanye-zeng/arcade-core';
 
 declare global {
   namespace App {
-    interface User {
-      id: number;
-      email: string;
-      username: string;
-      hasAvatar: boolean;
-    }
+    type User = Account;
 
     interface Locals {
       /** The logged-in user, or null. */

@@ -1,8 +1,11 @@
-<script>
+<script lang="ts">
   import Avatar from '$components/Avatar.svelte';
 
   /** Avatar and name, with an optional note underneath ("Your turn"). */
-  let { player, note = '' } = $props();
+  let {
+    player,
+    note = ''
+  }: { player: { id: number; username: string; hasAvatar: boolean }; note?: string } = $props();
 </script>
 
 <span class="player">

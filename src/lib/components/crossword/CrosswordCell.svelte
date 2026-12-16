@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
   /**
    * One square of the grid.
    *
@@ -6,6 +6,22 @@
    * player did through callback props, so the whole puzzle has a single
    * source of truth in Crossword.svelte.
    */
+  import type { PuzzleCell } from '$data/crossword';
+
+  interface Props {
+    cell: PuzzleCell;
+    letter?: string;
+    label: string;
+    active?: boolean;
+    inWord?: boolean;
+    mark?: 'none' | 'correct' | 'wrong';
+    revealed?: boolean;
+    onselect: (index: number) => void;
+    onletter: (index: number, letter: string) => void;
+    onkey: (index: number, event: KeyboardEvent) => void;
+    onregister: (index: number, element: HTMLInputElement | null) => void;
+  }
+
   let {
     cell,
     letter = '',
@@ -18,11 +34,11 @@
     onletter,
     onkey,
     onregister
-  } = $props();
+  }: Props = $props();
 
-  const shown = $derived(revealed ? cell.answer : letter);
+  const shown = $derived(revealed ? (cell.answer ?? '') : letter);
 
-  function handleInput(event) {
+  function handleInput(event: Event & { currentTarget: HTMLInputElement }) {
     const typed = event.currentTarget.value.slice(-1).toUpperCase();
     // Put the square back to what the puzzle says it holds; the parent
     // decides whether the keystroke counts.

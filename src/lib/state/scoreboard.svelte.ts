@@ -26,7 +26,7 @@ export const scoreboard = {
   },
 
   /** Keeps the score if it beats the record. */
-  record(score) {
+  record(score: number) {
     if (score <= best) return;
     best = score;
     if (browser) localStorage.setItem(STORAGE_KEY, String(best));

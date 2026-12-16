@@ -1,28 +1,29 @@
-<script>
+<script lang="ts">
   import { enhance } from '$app/forms';
   import { page } from '$app/state';
+  import type { SubmitFunction } from '@sveltejs/kit';
+  import type { PageProps } from './$types';
 
-  let { form } = $props();
+  let { form }: PageProps = $props();
   let pending = $state(false);
-  /** @type {string | null} */
-  let preview = $state(null);
+  let preview = $state<string | null>(null);
 
   const next = $derived(page.url.searchParams.get('next'));
   const loginHref = $derived(next ? `/login/?next=${encodeURIComponent(next)}` : '/login/');
 
-  function showPreview(event) {
+  function showPreview(event: Event & { currentTarget: HTMLInputElement }) {
     if (preview) URL.revokeObjectURL(preview);
     const file = event.currentTarget.files?.[0];
     preview = file && file.type.startsWith('image/') ? URL.createObjectURL(file) : null;
   }
 
-  function submit() {
+  const submit: SubmitFunction = () => {
     pending = true;
     return async ({ update }) => {
       await update({ reset: false });
       pending = false;
     };
-  }
+  };
 </script>
 
 <svelte:head>

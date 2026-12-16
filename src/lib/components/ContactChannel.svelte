@@ -1,8 +1,16 @@
-<script>
+<script lang="ts">
   import Icon from './Icon.svelte';
 
   /** One way to get in touch. With an `href` the whole card is clickable. */
-  let { icon, label, value, href = null, note } = $props();
+  interface Props {
+    icon: string;
+    label: string;
+    value: string;
+    href?: string | null;
+    note: string;
+  }
+
+  let { icon, label, value, href = null, note }: Props = $props();
 </script>
 
 <li class="channel" class:channel--linked={href !== null}>

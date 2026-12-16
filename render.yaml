@@ -7,7 +7,7 @@ services:
     plan: free
     # Same region as the API and the Neon database (AWS us-east-2).
     region: ohio
-    buildCommand: npm ci && npm test && npm run build
+    buildCommand: npm ci && npm run check && npm test && npm run build
     startCommand: node build
     envVars:
       # https://<api-service>.onrender.com, no trailing slash

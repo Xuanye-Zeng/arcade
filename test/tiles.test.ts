@@ -1,15 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canMove, createBoard, hasMoves, moveTiles, spawn } from '@xuanye-zeng/arcade-core';
-import { findNewCell, settle, slideTiles, tilesMatchBoard } from '../src/lib/state/tiles.js';
-import { createRandom } from '../src/lib/state/rng.js';
+import {
+  DIRECTIONS,
+  canMove,
+  createBoard,
+  hasMoves,
+  moveTiles,
+  spawn,
+  type Board,
+  type Direction
+} from '@xuanye-zeng/arcade-core';
+import { findNewCell, settle, slideTiles, tilesMatchBoard, type Tile } from '../src/lib/state/tiles';
+import { createRandom } from '../src/lib/state/rng';
 
 const SIZE = 4;
-const DIRECTIONS = ['up', 'down', 'left', 'right'];
 
 /** Builds the tile list that goes with a board, as a new game would. */
-function tilesFor(board) {
-  const tiles = [];
+function tilesFor(board: Board): Tile[] {
+  const tiles: Tile[] = [];
   let id = 0;
   board.forEach((row, y) =>
     row.forEach((value, x) => {
@@ -127,11 +135,12 @@ test('a full game keeps the tiles and the board in step', () => {
 });
 
 test('the same seed replays the same game', () => {
-  const play = (seed) => {
+  const play = (seed: number) => {
     const random = createRandom(seed);
     const next = () => random.next();
     let board = spawn(spawn(createBoard(SIZE), next), next);
-    for (const direction of ['left', 'up', 'right', 'down', 'left', 'up']) {
+    const moves: Direction[] = ['left', 'up', 'right', 'down', 'left', 'up'];
+    for (const direction of moves) {
       if (!canMove(board, direction)) continue;
       board = spawn(moveTiles(board, direction).board, next);
     }

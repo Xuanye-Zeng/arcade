@@ -1,6 +1,12 @@
-<script>
+<script lang="ts">
   /** One project, as a card in the About page grid. */
-  let { title, meta, points } = $props();
+  interface Props {
+    title: string;
+    meta: string;
+    points: string[];
+  }
+
+  let { title, meta, points }: Props = $props();
 </script>
 
 <article class="project">

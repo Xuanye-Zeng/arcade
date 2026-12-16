@@ -1,10 +1,15 @@
-<script>
+<script lang="ts">
   /**
    * A user's picture, or their first initial on a plain square when they
    * didn't upload one. Always next to their name, so the image itself is
    * decoration (alt="").
    */
-  let { user, size = 50 } = $props();
+  interface Props {
+    user: { id: number; username: string; hasAvatar: boolean };
+    size?: number;
+  }
+
+  let { user, size = 50 }: Props = $props();
 </script>
 
 {#if user.hasAvatar}

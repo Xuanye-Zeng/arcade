@@ -1,11 +1,19 @@
-<script>
+<script lang="ts">
   /**
    * The bar above the grid showing the clues for the square under the cursor.
    * The word being typed comes first; the word crossing it is shown under it.
    */
-  let { primary = null, secondary = null, onswap } = $props();
+  import type { Word } from '$data/crossword';
 
-  const label = (word) => `${word.number}${word.direction === 'across' ? 'A' : 'D'}`;
+  interface Props {
+    primary?: Word | null;
+    secondary?: Word | null;
+    onswap: () => void;
+  }
+
+  let { primary = null, secondary = null, onswap }: Props = $props();
+
+  const label = (word: Word) => `${word.number}${word.direction === 'across' ? 'A' : 'D'}`;
 </script>
 
 <div class="current-clue">

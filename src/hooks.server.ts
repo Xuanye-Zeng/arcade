@@ -1,7 +1,9 @@
-import { api } from '$lib/server/api.js';
-import { clearSessionCookie, getSessionToken } from '$lib/server/session.js';
+import type { Handle } from '@sveltejs/kit';
+import type { Account } from '@xuanye-zeng/arcade-core';
+import { api } from '$lib/server/api';
+import { clearSessionCookie, getSessionToken } from '$lib/server/session';
 
-export async function handle({ event, resolve }) {
+export const handle: Handle = async ({ event, resolve }) => {
   const token = getSessionToken(event.cookies);
   event.locals.token = token;
   event.locals.user = null;
@@ -9,7 +11,7 @@ export async function handle({ event, resolve }) {
   // Avatar images don't need to know who is asking, so they skip the lookup.
   if (token && !event.url.pathname.startsWith('/avatars/')) {
     try {
-      const me = await api('/api/auth/me', { token });
+      const me = await api<{ user: Account }>('/api/auth/me', { token });
       if (me.ok) {
         event.locals.user = me.data.user;
       } else if (me.status === 401) {
@@ -24,4 +26,4 @@ export async function handle({ event, resolve }) {
   }
 
   return resolve(event);
-}
+};

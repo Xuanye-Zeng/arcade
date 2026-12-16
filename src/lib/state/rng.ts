@@ -4,7 +4,12 @@
 // handing it one of these makes a game replayable: the same seed always puts
 // the same tiles in the same squares. The whole state is one 32-bit integer,
 // which is what lets a game in progress survive a reload.
-export function createRandom(seed) {
+export interface SeededRandom {
+  next(): number;
+  state: number;
+}
+
+export function createRandom(seed: number): SeededRandom {
   let a = seed >>> 0;
 
   return {
@@ -17,7 +22,7 @@ export function createRandom(seed) {
     get state() {
       return a;
     },
-    set state(value) {
+    set state(value: number) {
       a = value | 0;
     }
   };
@@ -27,7 +32,7 @@ export function createRandom(seed) {
  * Turns whatever someone typed into a seed. Digits are used as a number, any
  * other text is hashed, and blank input means "no seed".
  */
-export function toSeed(input) {
+export function toSeed(input: string | number | null | undefined): number | null {
   const text = String(input ?? '').trim();
   if (text === '') return null;
   if (/^\d+$/.test(text)) return Number(text) >>> 0;

@@ -1,9 +1,18 @@
-<script>
+<script lang="ts">
   /**
    * The Across or Down column of clues. Clicking a clue jumps the cursor to
    * the first square of that word, which is reported back through `onpick`.
    */
-  let { title, words, activeId = null, onpick } = $props();
+  import type { Word } from '$data/crossword';
+
+  interface Props {
+    title: string;
+    words: Word[];
+    activeId?: string | null;
+    onpick: (word: Word) => void;
+  }
+
+  let { title, words, activeId = null, onpick }: Props = $props();
 </script>
 
 <div class="clue-group">

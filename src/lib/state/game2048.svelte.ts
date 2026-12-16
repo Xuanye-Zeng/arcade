@@ -1,7 +1,16 @@
 import { browser } from '$app/environment';
-import { canMove, createBoard, hasMoves, moveTiles, spawn } from '@xuanye-zeng/arcade-core';
-import { createRandom, toSeed } from './rng.js';
-import { findNewCell, settle, slideTiles } from './tiles.js';
+import {
+  canMove,
+  createBoard,
+  hasMoves,
+  moveTiles,
+  spawn,
+  type Board,
+  type Direction,
+  type Random
+} from '@xuanye-zeng/arcade-core';
+import { createRandom, toSeed, type SeededRandom } from './rng';
+import { findNewCell, settle, slideTiles, type Tile } from './tiles';
 import { scoreboard } from './scoreboard.svelte.js';
 
 export const SIZE = 4;
@@ -10,6 +19,27 @@ export const WINNING_TILE = 2048;
 /** How long a tile takes to slide. Must match --slide-ms in Board.svelte. */
 const SLIDE_MS = 130;
 const STORAGE_KEY = 'arcade:2048';
+
+export type GameStatus = 'idle' | 'playing' | 'won' | 'over';
+
+// What goes into localStorage. Anything read back is checked before use,
+// since another version of the page may have written it.
+interface SavedGame {
+  version: 1;
+  board: Board;
+  tiles: Tile[];
+  score: number;
+  seed: number | null;
+  rngState: number | null;
+  won: boolean;
+  keepPlaying: boolean;
+}
+
+function isSavedGame(value: unknown): value is SavedGame {
+  if (typeof value !== 'object' || value === null) return false;
+  const saved = value as Partial<SavedGame>;
+  return saved.version === 1 && Array.isArray(saved.board) && Array.isArray(saved.tiles) && saved.tiles.length > 0;
+}
 
 /**
  * The board state for one game of 2048.
@@ -25,12 +55,12 @@ const STORAGE_KEY = 'arcade:2048';
  * which is what the timer is for.
  */
 class Game2048 {
-  board = $state(createBoard(SIZE));
-  tiles = $state([]);
+  board = $state<Board>(createBoard(SIZE));
+  tiles = $state<Tile[]>([]);
   score = $state(0);
 
   /** The seed in play, or null when the game uses Math.random. */
-  seed = $state(null);
+  seed = $state<number | null>(null);
 
   /** Set once a 2048 tile appears; cleared only by starting a new game. */
   won = $state(false);
@@ -42,9 +72,9 @@ class Game2048 {
   announcement = $state('');
 
   #nextId = 0;
-  #random = Math.random;
-  #generator = null;
-  #timer = null;
+  #random: Random = Math.random;
+  #generator: SeededRandom | null = null;
+  #timer: ReturnType<typeof setTimeout> | null = null;
   #restored = false;
 
   /** The largest tile on the board. */
@@ -54,7 +84,7 @@ class Game2048 {
    * 'idle' before the first tile, 'over' once nothing can move, 'won' while
    * the win banner is up, 'playing' the rest of the time.
    */
-  status = $derived.by(() => {
+  status: GameStatus = $derived.by(() => {
     if (this.tiles.length === 0) return 'idle';
     if (this.won && !this.keepPlaying) return 'won';
     return hasMoves(this.board) ? 'playing' : 'over';
@@ -86,7 +116,7 @@ class Game2048 {
   }
 
   /** Deals a fresh board. `seedInput` is whatever the seed field holds. */
-  newGame(seedInput = null) {
+  newGame(seedInput: string | null = null) {
     this.#flush();
     const seed = toSeed(seedInput);
 
@@ -95,8 +125,9 @@ class Game2048 {
       this.#generator = null;
       this.#random = Math.random;
     } else {
-      this.#generator = createRandom(seed);
-      this.#random = () => this.#generator.next();
+      const generator = createRandom(seed);
+      this.#generator = generator;
+      this.#random = () => generator.next();
     }
 
     this.board = createBoard(SIZE);
@@ -125,7 +156,7 @@ class Game2048 {
    * Slides everything one way. Returns false, and changes nothing, when that
    * direction is not a legal move.
    */
-  play(direction) {
+  play(direction: Direction): boolean {
     this.#flush();
     if (this.status !== 'playing') return false;
     if (!canMove(this.board, direction)) return false;
@@ -212,7 +243,7 @@ class Game2048 {
           rngState: this.#generator ? this.#generator.state : null,
           won: this.won,
           keepPlaying: this.keepPlaying
-        })
+        } satisfies SavedGame)
       );
     } catch {
       // A full or blocked localStorage should never stop the game.
@@ -223,15 +254,13 @@ class Game2048 {
   #restore() {
     if (!browser) return false;
 
-    let saved;
+    let saved: unknown;
     try {
       saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
     } catch {
       return false;
     }
-    if (!saved || saved.version !== 1 || !Array.isArray(saved.tiles) || saved.tiles.length === 0) {
-      return false;
-    }
+    if (!isSavedGame(saved)) return false;
 
     this.board = saved.board;
     this.tiles = saved.tiles.map((tile) => ({ ...tile, spawned: false, merged: false }));
@@ -245,9 +274,10 @@ class Game2048 {
       this.#generator = null;
       this.#random = Math.random;
     } else {
-      this.#generator = createRandom(this.seed);
-      if (typeof saved.rngState === 'number') this.#generator.state = saved.rngState;
-      this.#random = () => this.#generator.next();
+      const generator = createRandom(this.seed);
+      if (typeof saved.rngState === 'number') generator.state = saved.rngState;
+      this.#generator = generator;
+      this.#random = () => generator.next();
     }
 
     scoreboard.record(this.score);

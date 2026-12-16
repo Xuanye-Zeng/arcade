@@ -1,10 +1,12 @@
-<script>
+<script lang="ts">
   import '../app.css';
   import { navigating } from '$app/state';
   import SiteHeader from '$components/SiteHeader.svelte';
   import SiteFooter from '$components/SiteFooter.svelte';
 
-  let { data, children } = $props();
+  import type { LayoutProps } from './$types';
+
+  let { data, children }: LayoutProps = $props();
 </script>
 
 <a class="skip-link" href="#main">Skip to main content</a>

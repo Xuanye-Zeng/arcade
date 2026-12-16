@@ -1,6 +1,14 @@
-<script>
-  import { BATTLESHIP_SIZE, FLEET, isSunk, isValidShot } from '@xuanye-zeng/arcade-core';
-  import { COLUMN_LABELS, ROW_LABELS, shipName, squareName } from '$lib/battleship.js';
+<script lang="ts">
+  import {
+    BATTLESHIP_SIZE,
+    FLEET,
+    isSunk,
+    isValidShot,
+    type LastShot,
+    type SeaBoard,
+    type Square
+  } from '@xuanye-zeng/arcade-core';
+  import { COLUMN_LABELS, ROW_LABELS, shipName, squareName } from '$lib/battleship';
   import Marker from './Marker.svelte';
 
   /**
@@ -15,6 +23,16 @@
    * flight). Squares stay focusable when it's false, so keyboard users don't
    * lose their place while they wait.
    */
+  interface Props {
+    board: SeaBoard;
+    label: string;
+    interactive?: boolean;
+    canFire?: boolean;
+    lastShot?: LastShot | null;
+    pending?: { x: number; y: number } | null;
+    variant?: 'own' | 'target';
+  }
+
   let {
     board,
     label,
@@ -23,28 +41,27 @@
     lastShot = null,
     pending = null,
     variant = 'own'
-  } = $props();
+  }: Props = $props();
 
   const SIZE = BATTLESHIP_SIZE;
 
   const sunk = $derived(new Set(FLEET.map((ship) => ship.name).filter((name) => isSunk(board, name))));
 
   const firstOpen = $derived(board.flat().findIndex((square) => square.shot === null));
-  /** @type {number | null} */
-  let chosen = $state(null);
+  let chosen = $state<number | null>(null);
   const focusIndex = $derived(chosen ?? Math.max(firstOpen, 0));
 
-  let grid;
+  let grid: HTMLElement;
 
-  function markFor(square) {
+  function markFor(square: Square) {
     if (square.ship && sunk.has(square.ship)) return 'sunk';
     return square.shot;
   }
 
-  function describe(square, x, y) {
+  function describe(square: Square, x: number, y: number) {
     const name = squareName(x, y);
     const ship = square.ship ? shipName(square.ship) : null;
-    if (ship && sunk.has(square.ship)) return `${name}, ${ship}, sunk`;
+    if (ship && square.ship && sunk.has(square.ship)) return `${name}, ${ship}, sunk`;
     if (square.shot === 'hit') return ship ? `${name}, ${ship}, hit` : `${name}, hit`;
     if (square.shot === 'miss') return `${name}, miss`;
     if (ship) return `${name}, ${ship}`;
@@ -53,7 +70,7 @@
 
   // Which sides of this square continue the same ship, so the hull can be
   // drawn as one piece instead of a row of boxes.
-  function joins(x, y) {
+  function joins(x: number, y: number) {
     const name = board[y][x].ship;
     return {
       left: x > 0 && board[y][x - 1].ship === name,
@@ -63,7 +80,7 @@
     };
   }
 
-  function moveFocus(event) {
+  function moveFocus(event: KeyboardEvent) {
     const x = focusIndex % SIZE;
     const y = Math.floor(focusIndex / SIZE);
     let next = focusIndex;
@@ -81,7 +98,7 @@
     grid.querySelectorAll('button')[next]?.focus();
   }
 
-  function guard(event, x, y) {
+  function guard(event: MouseEvent, x: number, y: number) {
     if (!canFire || !isValidShot(board, x, y)) event.preventDefault();
   }
 </script>

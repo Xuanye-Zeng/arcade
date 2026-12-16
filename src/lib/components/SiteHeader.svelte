@@ -1,14 +1,14 @@
-<script>
+<script lang="ts">
   import { page } from '$app/state';
-  import { navLinks } from '$data/nav.js';
+  import { navLinks, type NavLink } from '$data/nav';
   import Avatar from './Avatar.svelte';
   import Icon from './Icon.svelte';
 
-  let { user = null } = $props();
+  let { user = null }: { user?: App.User | null } = $props();
 
   const path = $derived(page.url.pathname);
 
-  const isCurrent = (link) =>
+  const isCurrent = (link: NavLink) =>
     link.exact ? path === '/' : path === `${link.href}/` || path.startsWith(`${link.href}/`);
 
   // Logging in from a page brings you back to it afterwards.
@@ -200,7 +200,7 @@
     left: 0;
     z-index: 50;
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(7, 1fr);
     width: auto;
     margin: 0;
     padding: 0 0 env(safe-area-inset-bottom);

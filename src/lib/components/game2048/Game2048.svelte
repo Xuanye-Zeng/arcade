@@ -1,7 +1,8 @@
-<script>
+<script lang="ts">
   import { onMount } from 'svelte';
+  import type { Direction } from '@xuanye-zeng/arcade-core';
   import { fade, fly } from 'svelte/transition';
-  import { swipe } from '$lib/attachments/swipe.js';
+  import { swipe } from '$lib/attachments/swipe';
   import { game, WINNING_TILE } from '$state/game2048.svelte.js';
   import { scoreboard } from '$state/scoreboard.svelte.js';
   import Board from './Board.svelte';
@@ -9,7 +10,7 @@
   import ScoreBoard from './ScoreBoard.svelte';
   import SeedControl from './SeedControl.svelte';
 
-  const ARROWS = {
+  const ARROWS: Record<string, Direction> = {
     ArrowUp: 'up',
     ArrowDown: 'down',
     ArrowLeft: 'left',
@@ -33,7 +34,7 @@
         : game.announcement
   );
 
-  function handleKeydown(event) {
+  function handleKeydown(event: KeyboardEvent) {
     // Let the seed field have its own arrow keys.
     if (event.target instanceof HTMLInputElement) return;
     const direction = ARROWS[event.key];

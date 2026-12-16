@@ -1,6 +1,6 @@
-<script>
+<script lang="ts">
   /** The skills table: a label and its tags, one row per group. */
-  let { groups } = $props();
+  let { groups }: { groups: { id: string; label: string; items: string[] }[] } = $props();
 </script>
 
 <dl class="skills">

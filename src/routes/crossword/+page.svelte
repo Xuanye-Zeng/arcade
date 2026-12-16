@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
   import Crossword from '$components/crossword/Crossword.svelte';
 </script>
 

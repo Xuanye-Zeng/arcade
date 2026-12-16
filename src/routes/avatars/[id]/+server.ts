@@ -1,9 +1,10 @@
 import { error } from '@sveltejs/kit';
-import { request } from '$lib/server/api.js';
+import { request } from '$lib/server/api';
+import type { RequestHandler } from './$types';
 
 // The <img> tags point here rather than at the API, so even pictures come
 // through the SvelteKit server.
-export async function GET({ params }) {
+export const GET: RequestHandler = async ({ params }) => {
   if (!/^\d+$/.test(params.id)) error(404, 'No such user');
 
   const response = await request(`/api/users/${params.id}/avatar`);
@@ -15,4 +16,4 @@ export async function GET({ params }) {
       'Cache-Control': 'public, max-age=3600'
     }
   });
-}
+};

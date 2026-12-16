@@ -1,20 +1,22 @@
-<script>
+<script lang="ts">
   import { enhance } from '$app/forms';
   import { page } from '$app/state';
+  import type { SubmitFunction } from '@sveltejs/kit';
+  import type { PageProps } from './$types';
 
-  let { form } = $props();
+  let { form }: PageProps = $props();
   let pending = $state(false);
 
   const next = $derived(page.url.searchParams.get('next'));
   const registerHref = $derived(next ? `/register/?next=${encodeURIComponent(next)}` : '/register/');
 
-  function submit() {
+  const submit: SubmitFunction = () => {
     pending = true;
     return async ({ update }) => {
       await update({ reset: false });
       pending = false;
     };
-  }
+  };
 </script>
 
 <svelte:head>

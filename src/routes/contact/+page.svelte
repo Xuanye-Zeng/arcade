@@ -1,6 +1,6 @@
-<script>
+<script lang="ts">
   import ContactChannel from '$components/ContactChannel.svelte';
-  import { channels } from '$data/contact.js';
+  import { channels } from '$data/contact';
 </script>
 
 <svelte:head>

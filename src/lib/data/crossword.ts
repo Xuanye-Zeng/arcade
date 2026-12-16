@@ -7,8 +7,29 @@
 
 export const SIZE = 5;
 
+export type WordDirection = 'across' | 'down';
+
+export interface PuzzleCell {
+  index: number;
+  row: number;
+  col: number;
+  block: boolean;
+  answer: string | null;
+  number: number | null;
+  across: string | null;
+  down: string | null;
+}
+
+export interface Word {
+  id: string;
+  direction: WordDirection;
+  number: number;
+  clue: string;
+  cells: number[];
+}
+
 /** `null` is a black square. */
-export const SOLUTION = [
+export const SOLUTION: (string | null)[][] = [
   [null, 'M', 'U', 'S', 'T'],
   ['L', 'A', 'N', 'C', 'E'],
   ['I', 'N', 'D', 'E', 'X'],
@@ -17,7 +38,7 @@ export const SOLUTION = [
 ];
 
 /** Clue text, keyed by the square number the word starts at. */
-export const CLUES = {
+export const CLUES: Record<WordDirection, Record<number, string>> = {
   across: {
     1: 'Have to',
     5: "Knight's long weapon",
@@ -34,7 +55,7 @@ export const CLUES = {
   }
 };
 
-const isBlock = (row, col) =>
+const isBlock = (row: number, col: number) =>
   row < 0 || col < 0 || row >= SIZE || col >= SIZE || SOLUTION[row][col] === null;
 
 /**
@@ -44,9 +65,9 @@ const isBlock = (row, col) =>
  * to its right, and starts a down word by the same rule turned 90 degrees.
  * Squares that start either one take the next number.
  */
-export function buildPuzzle() {
-  const cells = [];
-  const words = [];
+export function buildPuzzle(): { cells: PuzzleCell[]; words: Word[] } {
+  const cells: PuzzleCell[] = [];
+  const words: Word[] = [];
   let number = 1;
 
   for (let row = 0; row < SIZE; row += 1) {
@@ -63,10 +84,10 @@ export function buildPuzzle() {
       const cellNumber = startsAcross || startsDown ? number : null;
       if (cellNumber !== null) number += 1;
 
-      if (startsAcross) {
+      if (startsAcross && cellNumber !== null) {
         words.push({ id: `across-${cellNumber}`, direction: 'across', number: cellNumber, clue: CLUES.across[cellNumber], cells: [] });
       }
-      if (startsDown) {
+      if (startsDown && cellNumber !== null) {
         words.push({ id: `down-${cellNumber}`, direction: 'down', number: cellNumber, clue: CLUES.down[cellNumber], cells: [] });
       }
 
@@ -87,6 +108,7 @@ export function buildPuzzle() {
   // and on each square which two words it belongs to.
   for (const word of words) {
     const start = cells.find((cell) => cell.number === word.number && !cell.block);
+    if (!start) continue;
     const step = word.direction === 'across' ? { row: 0, col: 1 } : { row: 1, col: 0 };
 
     let { row, col } = start;
@@ -103,7 +125,7 @@ export function buildPuzzle() {
 }
 
 /** The finished answers, for the "Reveal solution" summary. */
-export function answerKey(words, cells) {
+export function answerKey(words: Word[], cells: PuzzleCell[]) {
   return words.map((word) => ({
     id: word.id,
     number: word.number,

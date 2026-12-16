@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
   import Marker from './Marker.svelte';
 </script>
 

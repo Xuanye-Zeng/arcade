@@ -1,6 +1,13 @@
-<script>
+<script lang="ts">
   /** Current score, record and the New game button. */
-  let { score, best, seed = null, onnewgame } = $props();
+  interface Props {
+    score: number;
+    best: number;
+    seed?: number | null;
+    onnewgame: () => void;
+  }
+
+  let { score, best, seed = null, onnewgame }: Props = $props();
 </script>
 
 <div class="scores">

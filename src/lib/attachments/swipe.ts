@@ -1,3 +1,6 @@
+import type { Attachment } from 'svelte/attachments';
+import type { Direction } from '@xuanye-zeng/arcade-core';
+
 /** How far a finger has to travel before it counts as a swipe. */
 const THRESHOLD = 28;
 
@@ -8,16 +11,16 @@ const THRESHOLD = 28;
  * way in rather than the only one, so nothing here is required to play; the
  * arrow keys and the on-screen pad cover the same ground.
  */
-export function swipe(onswipe, threshold = THRESHOLD) {
+export function swipe(onswipe: (direction: Direction) => void, threshold = THRESHOLD): Attachment<HTMLElement> {
   return (element) => {
-    let start = null;
+    let start: { x: number; y: number } | null = null;
 
-    const begin = (event) => {
+    const begin = (event: TouchEvent) => {
       const touch = event.changedTouches[0];
       start = { x: touch.clientX, y: touch.clientY };
     };
 
-    const end = (event) => {
+    const end = (event: TouchEvent) => {
       if (!start) return;
       const touch = event.changedTouches[0];
       const dx = touch.clientX - start.x;

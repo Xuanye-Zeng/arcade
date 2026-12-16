@@ -1,19 +1,21 @@
 import { error, fail, redirect } from '@sveltejs/kit';
-import { api, apiMessage } from '$lib/server/api.js';
+import type { BattleshipGame, ShotReport } from '@xuanye-zeng/arcade-core';
+import { api, apiMessage } from '$lib/server/api';
+import type { Actions, PageServerLoad } from './$types';
 
-export async function load({ params, locals, depends }) {
+export const load: PageServerLoad = async ({ params, locals, depends }) => {
   // The page calls invalidate('app:game') to poll for the other player's move.
   depends('app:game');
 
   if (!/^\d+$/.test(params.id)) error(404, 'There is no game with that id.');
 
-  const result = await api(`/api/games/${params.id}`, { token: locals.token });
+  const result = await api<{ game: BattleshipGame }>(`/api/games/${params.id}`, { token: locals.token });
   if (!result.ok) error(result.status, apiMessage(result, 'Could not load this game.'));
 
   return { game: result.data.game };
-}
+};
 
-export const actions = {
+export const actions: Actions = {
   fire: async ({ request, params, locals }) => {
     if (!locals.token) return fail(401, { message: 'Log in to play.' });
 
@@ -28,7 +30,7 @@ export const actions = {
       return fail(400, { message: 'Pick a square to fire at.' });
     }
 
-    const result = await api(`/api/games/${params.id}/shots`, {
+    const result = await api<{ shot: ShotReport; game: BattleshipGame }>(`/api/games/${params.id}/shots`, {
       method: 'POST',
       token: locals.token,
       body: { x, y }

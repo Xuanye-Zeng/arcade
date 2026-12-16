@@ -1,13 +1,13 @@
-<script>
-  import { FLEET, isGameComplete, isSunk } from '@xuanye-zeng/arcade-core';
-  import { shipName } from '$lib/battleship.js';
+<script lang="ts">
+  import { FLEET, isGameComplete, isSunk, type SeaBoard } from '@xuanye-zeng/arcade-core';
+  import { shipName } from '$lib/battleship';
 
   /**
    * The five ships and whether each is still afloat. On the opponent's board
    * the API only names ships once they're sunk, which is exactly what this
    * needs to know.
    */
-  let { board, title } = $props();
+  let { board, title }: { board: SeaBoard; title: string } = $props();
 
   const ships = $derived(FLEET.map((ship) => ({ ...ship, sunk: isSunk(board, ship.name) })));
   const afloat = $derived(ships.filter((ship) => !ship.sunk).length);

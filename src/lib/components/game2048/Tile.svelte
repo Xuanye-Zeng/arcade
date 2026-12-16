@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
   import { scale } from 'svelte/transition';
 
   /**
@@ -9,7 +9,15 @@
    * `top` rather than a re-render. The tile element itself is never recreated
    * while it lives, which is what the keyed each block in Board.svelte buys.
    */
-  let { x, y, value, merged = false, absorbed = false } = $props();
+  interface Props {
+    x: number;
+    y: number;
+    value: number;
+    merged?: boolean;
+    absorbed?: boolean;
+  }
+
+  let { x, y, value, merged = false, absorbed = false }: Props = $props();
 
   // The ramp tops out at 8192; anything past that reuses the darkest step.
   const background = $derived(`var(--tile-${value}, var(--tile-8192))`);

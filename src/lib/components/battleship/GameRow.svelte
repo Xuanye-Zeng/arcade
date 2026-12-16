@@ -1,9 +1,17 @@
-<script>
+<script lang="ts">
+  import type { Snippet } from 'svelte';
+  import type { BattleshipSummary } from '@xuanye-zeng/arcade-core';
   import Avatar from '$components/Avatar.svelte';
-  import { playerName } from '$lib/battleship.js';
+  import { playerName } from '$lib/battleship';
 
   /** One game in a list: who's in it, where it stands, and an action. */
-  let { game, userId = null, children } = $props();
+  interface Props {
+    game: BattleshipSummary;
+    userId?: number | null;
+    children?: Snippet;
+  }
+
+  let { game, userId = null, children }: Props = $props();
 
   const inGame = $derived(game.players.some((player) => player.id === userId));
 

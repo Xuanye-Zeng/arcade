@@ -1,14 +1,14 @@
-<script>
+<script lang="ts">
   /**
    * Starts a game from a seed, so the same tiles appear in the same squares
    * every time. The field is this component's own state; the seed only
    * reaches the game when the form is submitted.
    */
-  let { onstart } = $props();
+  let { onstart }: { onstart: (seed: string) => void } = $props();
 
   let value = $state('');
 
-  function submit(event) {
+  function submit(event: SubmitEvent) {
     event.preventDefault();
     onstart(value.trim());
   }

@@ -1,16 +1,21 @@
-<script>
+<script lang="ts">
   import { enhance } from '$app/forms';
   import { invalidate } from '$app/navigation';
   import Board from '$components/battleship/Board.svelte';
   import FleetStatus from '$components/battleship/FleetStatus.svelte';
   import Legend from '$components/battleship/Legend.svelte';
   import PlayerTag from '$components/battleship/PlayerTag.svelte';
-  import { blankBoard, playerName, sides, squareName } from '$lib/battleship.js';
+  import { blankBoard, playerName, sides, squareName } from '$lib/battleship';
+  import type { SubmitFunction } from '@sveltejs/kit';
+  import type { BattleshipGame } from '@xuanye-zeng/arcade-core';
+  import type { PageProps } from './$types';
+
+  type Seat = BattleshipGame['players'][number];
 
   // How often to ask the server whether the other player has moved.
   const POLL_MS = 15_000;
 
-  let { data, form } = $props();
+  let { data, form }: PageProps = $props();
 
   const game = $derived(data.game);
   const userId = $derived(data.user?.id ?? null);
@@ -21,11 +26,8 @@
     me !== null && (game.status === 'waiting' || (game.status === 'playing' && !myTurn))
   );
 
-  /**
-   * The square a shot is on its way to, while the request is out.
-   * @type {{ x: number, y: number } | null}
-   */
-  let firing = $state(null);
+  /** The square a shot is on its way to, while the request is out. */
+  let firing = $state<{ x: number; y: number } | null>(null);
   let joining = $state(false);
   let checking = $state(false);
 
@@ -49,12 +51,12 @@
     }
   }
 
-  function fire({ submitter, cancel }) {
+  const fire: SubmitFunction = ({ submitter, cancel }) => {
     if (!myTurn || firing) {
       cancel();
       return;
     }
-    const value = String(submitter?.value ?? '');
+    const value = submitter instanceof HTMLButtonElement ? submitter.value : '';
     const [x, y] = value.split(',').map(Number);
     firing = { x, y };
 
@@ -64,18 +66,18 @@
       // After a successful action SvelteKit moves focus back to the top of
       // the page. Put it back on the square so keyboard players keep their place.
       document
-        .querySelector(`button[name="target"][value="${value}"]`)
+        .querySelector<HTMLButtonElement>(`button[name="target"][value="${value}"]`)
         ?.focus({ preventScroll: true });
     };
-  }
+  };
 
-  function join() {
+  const join: SubmitFunction = () => {
     joining = true;
     return async ({ update }) => {
       await update();
       joining = false;
     };
-  }
+  };
 
   const title = $derived(
     game.players.length === 2
@@ -83,7 +85,7 @@
       : `${game.players[0].username}’s game`
   );
 
-  function noteFor(player) {
+  function noteFor(player: Seat) {
     const parts = [];
     if (player.id === userId) parts.push('You');
     if (game.status === 'finished') parts.push(player.id === game.winner ? 'Winner' : 'Fleet sunk');
@@ -104,6 +106,8 @@
         : 'wait'
   );
 
+  const opponentName = $derived(opponent?.username ?? 'Your opponent');
+
   const headline = $derived.by(() => {
     if (game.status === 'finished') {
       if (!me) return `${playerName(game, game.winner)} won.`;
@@ -112,15 +116,15 @@
     if (game.status === 'waiting') {
       return me ? 'Waiting for an opponent.' : `${game.players[0].username} is looking for an opponent.`;
     }
-    return myTurn ? 'Your turn.' : `${opponent.username}’s turn.`;
+    return myTurn ? 'Your turn.' : `${opponentName}’s turn.`;
   });
 
   const detail = $derived.by(() => {
     if (game.status === 'finished') {
       if (!me) return 'The game is over, so both fleets are shown in full.';
       return game.winner === userId
-        ? `You sank all five of ${opponent.username}’s ships.`
-        : `${opponent.username} sank your whole fleet. Their ships are shown below.`;
+        ? `You sank all five of ${opponentName}’s ships.`
+        : `${opponentName} sank your whole fleet. Their ships are shown below.`;
     }
     if (game.status === 'waiting') {
       return me
@@ -128,7 +132,7 @@
         : 'Join to take the second seat. Whoever opened the game fires first.';
     }
     return myTurn
-      ? `Pick a square on ${opponent.username}’s board.`
+      ? `Pick a square on ${opponentName}’s board.`
       : 'This page checks for their move every 15 seconds.';
   });
 
@@ -144,13 +148,13 @@
       return `${shooter} fired at ${where} and sank ${whose} ${shot.sunk}.`;
     }
     if (shot.result === 'hit' && me && shot.by !== userId) {
-      return `${shooter} fired at ${where} and hit your ${me.board[shot.y][shot.x].ship}.`;
+      return `${shooter} fired at ${where} and hit your ${me.board?.[shot.y][shot.x].ship ?? 'ship'}.`;
     }
     return `${shooter} fired at ${where}: ${shot.result === 'hit' ? 'a hit' : 'a miss'}.`;
   });
 
   // A shot lands on the board of whoever didn't fire it.
-  function lastShotOn(player) {
+  function lastShotOn(player: Seat) {
     const shot = game.lastShot;
     return shot && shot.by !== player.id ? shot : null;
   }
@@ -199,7 +203,7 @@
       {#if opponent}
         <form method="POST" action="?/fire" use:enhance={fire}>
           <Board
-            board={opponent.board}
+            board={opponent.board ?? blankBoard()}
             label="{opponent.username}’s board, where your shots land"
             variant="target"
             interactive={game.status === 'playing'}
@@ -208,7 +212,7 @@
             pending={firing}
           />
         </form>
-        <FleetStatus board={opponent.board} title="{opponent.username}’s fleet" />
+        <FleetStatus board={opponent.board ?? blankBoard()} title="{opponent.username}’s fleet" />
       {:else}
         <Board board={blankBoard()} label="Empty board, waiting for an opponent" variant="target" />
       {/if}
@@ -217,8 +221,8 @@
     <section class="side" aria-labelledby="own-title">
       <p class="kicker">Your fleet</p>
       <h2 id="own-title">Your board</h2>
-      <Board board={me.board} label="Your board and your ships" lastShot={lastShotOn(me)} />
-      <FleetStatus board={me.board} title="Your fleet" />
+      <Board board={me.board ?? blankBoard()} label="Your board and your ships" lastShot={lastShotOn(me)} />
+      <FleetStatus board={me.board ?? blankBoard()} title="Your fleet" />
     </section>
   </div>
 {:else if game.status === 'finished'}
@@ -227,8 +231,8 @@
       <section class="side" aria-labelledby="board-{i}">
         <p class="kicker">{player.id === game.winner ? 'Winner' : 'Sunk'}</p>
         <h2 id="board-{i}">{player.username}&rsquo;s fleet</h2>
-        <Board board={player.board} label="{player.username}’s board" lastShot={lastShotOn(player)} />
-        <FleetStatus board={player.board} title="{player.username}’s fleet" />
+        <Board board={player.board ?? blankBoard()} label="{player.username}’s board" lastShot={lastShotOn(player)} />
+        <FleetStatus board={player.board ?? blankBoard()} title="{player.username}’s fleet" />
       </section>
     {/each}
   </div>

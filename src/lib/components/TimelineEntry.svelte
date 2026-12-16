@@ -1,6 +1,23 @@
-<script>
+<script lang="ts">
+  import type { Snippet } from 'svelte';
+
+  interface Moment {
+    date: string;
+    label: string;
+  }
+
+  interface Props {
+    from: Moment;
+    to?: Moment | null;
+    organisation: string;
+    role: string;
+    points?: string[];
+    note?: string;
+    children?: Snippet;
+  }
+
   /** One job or degree: dates on the left, details on the right. */
-  let { from, to, organisation, role, points = [], note = '', children } = $props();
+  let { from, to = null, organisation, role, points = [], note = '', children }: Props = $props();
 </script>
 
 <article class="entry">

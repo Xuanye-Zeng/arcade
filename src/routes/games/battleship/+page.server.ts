@@ -1,22 +1,24 @@
 import { error, fail, redirect } from '@sveltejs/kit';
-import { api, apiMessage } from '$lib/server/api.js';
+import type { BattleshipGame, BattleshipLists } from '@xuanye-zeng/arcade-core';
+import { api, apiMessage } from '$lib/server/api';
+import type { Actions, PageServerLoad } from './$types';
 
-export function load({ locals }) {
+export const load: PageServerLoad = ({ locals }) => {
   // Not awaited, so the page can show its loading state while the list is on
   // its way. A failure rejects the promise and the page shows its error state.
-  const games = api('/api/games', { token: locals.token }).then((result) => {
+  const games = api<BattleshipLists>('/api/games', { token: locals.token }).then((result) => {
     if (!result.ok) error(result.status, apiMessage(result, 'Try again in a moment.'));
     return result.data;
   });
 
   return { games };
-}
+};
 
-export const actions = {
+export const actions: Actions = {
   create: async ({ locals }) => {
     if (!locals.token) redirect(303, '/login/?next=/games/battleship/');
 
-    const result = await api('/api/games', { method: 'POST', token: locals.token });
+    const result = await api<{ game: BattleshipGame }>('/api/games', { method: 'POST', token: locals.token });
     if (!result.ok) {
       return fail(result.status, { message: apiMessage(result, 'Could not start a game.') });
     }

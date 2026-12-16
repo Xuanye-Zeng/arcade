@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
   /**
    * On-screen arrows for touch devices, where there is no keyboard to press.
    * Hidden on wide screens, which have arrow keys.
@@ -6,16 +6,23 @@
    * The buttons stay focusable when a direction is unavailable and say so
    * with aria-disabled, rather than vanishing from the tab order mid-game.
    */
-  let { available, onmove } = $props();
+  import type { Direction } from '@xuanye-zeng/arcade-core';
 
-  const keys = [
+  interface Props {
+    available: Record<Direction, boolean>;
+    onmove: (direction: Direction) => void;
+  }
+
+  let { available, onmove }: Props = $props();
+
+  const keys: { direction: Direction; label: string; glyph: string; area: string }[] = [
     { direction: 'up', label: 'Up', glyph: '↑', area: 'up' },
     { direction: 'left', label: 'Left', glyph: '←', area: 'left' },
     { direction: 'down', label: 'Down', glyph: '↓', area: 'down' },
     { direction: 'right', label: 'Right', glyph: '→', area: 'right' }
   ];
 
-  function press(direction) {
+  function press(direction: Direction) {
     if (available[direction]) onmove(direction);
   }
 </script>
