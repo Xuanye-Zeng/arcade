@@ -1,4 +1,4 @@
-# Runs the tests and a production build on every push. The site itself is
+# Runs the type check, the tests and a production build on every push. The site itself is
 # deployed by Render, which builds from main on its own.
 name: CI
 
@@ -19,5 +19,6 @@ jobs:
           cache: npm
 
       - run: npm ci
+      - run: npm run check
       - run: npm test
       - run: npm run build
