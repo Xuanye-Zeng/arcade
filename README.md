@@ -60,9 +60,11 @@ Render does the deploy.
 | `/` | Front page: the games, a short intro and the best 2048 score so far |
 | `/crossword/` | The Mini, a 5×5 crossword |
 | `/2048/` | 2048 |
-| `/games/liars-dice/` | Start a room, join one with a code, open rooms, your finished games |
-| `/games/liars-dice/[code]/` | One room: the lobby, the live game, or a finished game's result |
+| `/games/liars-dice/` | Start a room, join one with a code, open rooms, games to watch, your finished games |
+| `/games/liars-dice/[code]/` | One room: the lobby, the live game (or watching it), or a finished game's result |
 | `/games/liars-dice/ticket/` | `POST` only. Hands the browser a socket ticket (see below) |
+| `/high-score/` | Liar's Dice high scores: the top 20 by wins |
+| `/chat/` | One chat room for everyone who is logged in |
 | `/games/battleship/` | Your games, games waiting for a second player, and recently finished ones |
 | `/games/battleship/[id]/` | One game |
 | `/login/`, `/register/` | Accounts. `/logout/` takes a POST from the header. |
@@ -79,15 +81,19 @@ src/
   routes/                     one folder per page, thin files
     avatars/[id]/+server.ts   profile pictures, proxied from the API
     games/liars-dice/         the room list, a room, and the ticket endpoint
+    high-score/ chat/         the high scores and the chat room
     games/battleship/         the game list and the game page
     login/ register/ logout/
   lib/
     server/
       api.ts                  the only code that calls the API over HTTP
       session.ts              the session cookie
+      socket.ts               the API's ws:// or wss:// address
     dice/
       connection.svelte.ts    the socket: tickets, reconnecting, the latest room
       words.ts                "3 fives", names, places
+    chat/
+      connection.svelte.ts    the chat socket: tickets, reconnecting, messages
     battleship.ts             square names (C4), small helpers for the pages
     components/               site chrome and page parts
       dice/                   die, bid form, reveal, players, the live room
@@ -107,7 +113,7 @@ test/tiles.test.ts            node --test, through tsx
 
 ## Liar's Dice
 
-Rules come from `@xuanye-zeng/arcade-core` 1.3.0: 3 to 6 players, five dice
+Rules come from `@xuanye-zeng/arcade-core` 1.4.0: 3 to 6 players, five dice
 each, ones are wild (so you only bid on 2 to 6), each bid must raise the last,
 the loser of a challenge loses a die and starts the next round, last player
 with dice wins.
@@ -127,8 +133,21 @@ with dice wins.
   the seat for 30 seconds; see the API README for what happens after that.
 - The bid form uses the package's `isHigherBid`, so illegal bids can't be sent.
   The server checks again anyway.
-- Opening a started game's link when you aren't in it is a 409 from the API,
-  shown as the error page "Too late to join".
+- Opening a started game's link when you aren't in it makes you a spectator,
+  logged in or not. The page connects with `watch` instead of a ticket and
+  shows the table, the bids and everyone's dice counts, but no hand and no
+  controls. The room list's "Being played now" section links to these.
+
+## High scores and chat
+
+- `/high-score/` loads `GET /api/dice/high-scores`: wins and games played,
+  counting finished games only. Ties share a place, and your own row is marked.
+- `/chat/` uses the same ticket endpoint and socket as the game, then sends
+  `chat_join`. The server answers with the last 50 messages and then sends each
+  new one to everyone in the room. Messages are saved, so they're still there
+  after a reload. Enter sends, Shift+Enter starts a new line, 500 characters at
+  most, one message a second. The list is a `role="log"` region, so screen
+  readers announce new messages.
 
 ## TypeScript
 

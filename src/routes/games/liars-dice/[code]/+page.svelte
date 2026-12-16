@@ -38,7 +38,7 @@
   <p><a class="button" href="/games/liars-dice/">All rooms</a></p>
 {:else}
   {#key data.code}
-    <LiveRoom code={data.code} {shareUrl} />
+    <LiveRoom code={data.code} {shareUrl} spectating={data.spectating} watchUrl={data.watchUrl} />
   {/key}
 {/if}
 

@@ -40,6 +40,11 @@
     Three to six players, five hidden dice each. Bid on what&rsquo;s under everyone&rsquo;s cups, or
     call the last bid a lie.
   </p>
+  <p class="page-links">
+    <a href="/high-score/">High scores</a>
+    <span aria-hidden="true">&middot;</span>
+    <a href="/chat/">Chat room</a>
+  </p>
 </header>
 
 <div class="layout">
@@ -114,6 +119,27 @@
         {/if}
       </section>
 
+      {#if (lists.live ?? []).length > 0}
+        <section aria-labelledby="live-title">
+          <h2 id="live-title" class="section-title">Being played now</h2>
+          <ul class="rows">
+            {#each lists.live ?? [] as room (room.code)}
+              <li class="row">
+                <div>
+                  <p class="row__title">Room {room.code}</p>
+                  <p class="meta">{listNames(room.players.map((p) => p.username))}</p>
+                </div>
+                <a class="button button--ghost" href="/games/liars-dice/{room.code}/">
+                  {user && room.players.some((p) => p.id === user.id) ? 'Rejoin' : 'Watch'}
+                  <span class="visually-hidden">room {room.code}</span>
+                  <Icon name="icon-arrow" />
+                </a>
+              </li>
+            {/each}
+          </ul>
+        </section>
+      {/if}
+
       {#if user}
         <section aria-labelledby="mine-title">
           <h2 id="mine-title" class="section-title">Your games</h2>
@@ -179,6 +205,15 @@
 </div>
 
 <style>
+  .page-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-3) 0 0;
+    font-family: var(--font-sans);
+    font-weight: 700;
+  }
+
   .layout {
     display: grid;
     gap: var(--space-12);

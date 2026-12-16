@@ -9,10 +9,18 @@
   import Members from './Members.svelte';
   import RevealPanel from './RevealPanel.svelte';
 
-  let { code, shareUrl }: { code: string; shareUrl: string } = $props();
+  interface Props {
+    code: string;
+    shareUrl: string;
+    // not in this game: watch with every hand hidden
+    spectating?: boolean;
+    watchUrl?: string | null;
+  }
+
+  let { code, shareUrl, spectating = false, watchUrl = null }: Props = $props();
 
   // svelte-ignore state_referenced_locally
-  const connection = new DiceConnection(code);
+  const connection = new DiceConnection(code, spectating ? watchUrl : null);
   onMount(() => {
     connection.start();
     return () => connection.stop();
@@ -32,7 +40,7 @@
   const members = $derived(room?.members ?? []);
   const lastBid = $derived(game?.bids.at(-1) ?? null);
   const myDice = $derived(game?.yourDice ?? []);
-  const imOut = $derived(game !== null && myDice.length === 0);
+  const imOut = $derived(game !== null && !spectating && myDice.length === 0);
   const myTurn = $derived(game?.phase === 'bidding' && game.turn === you);
   const connectedCount = $derived(members.filter((m) => m.connected).length);
   const canStart = $derived(room?.status === 'waiting' && connectedCount >= MIN_PLAYERS);
@@ -45,6 +53,10 @@
   // Also the aria-live region, so bids and reveals get read out.
   const status = $derived.by((): { tone: string; headline: string; detail: string } => {
     if (!room) return { tone: 'wait', headline: 'Connecting…', detail: '' };
+
+    if (room.status === 'waiting' && spectating) {
+      return { tone: 'wait', headline: 'Waiting for players.', detail: 'The game hasn’t started yet.' };
+    }
 
     if (room.status === 'waiting') {
       const missing = MIN_PLAYERS - connectedCount;
@@ -122,7 +134,15 @@
   </div>
 {:else}
   {#if connection.state === 'reconnecting'}
-    <p class="notice" role="status">Connection lost. Reconnecting… Your seat is kept for 30 seconds.</p>
+    <p class="notice" role="status">
+      Connection lost. Reconnecting…{spectating ? '' : ' Your seat is kept for 30 seconds.'}
+    </p>
+  {/if}
+
+  {#if spectating}
+    <p class="notice watching">
+      <strong>You&rsquo;re watching.</strong> Everyone&rsquo;s dice stay hidden until someone calls liar.
+    </p>
   {/if}
 
   <div class="status status--{status.tone}" aria-live="polite">
@@ -157,17 +177,19 @@
             <span class="visually-hidden" role="status">{copied ? 'Link copied' : ''}</span>
           </section>
 
-          <div class="actions">
-            <button class="button" type="button" disabled={!canStart} onclick={() => connection.startGame()}>
-              Start the game
-            </button>
-            <button class="button button--ghost" type="button" onclick={leave}>Leave room</button>
-          </div>
-          {#if !canStart}
+          {#if !spectating}
+            <div class="actions">
+              <button class="button" type="button" disabled={!canStart} onclick={() => connection.startGame()}>
+                Start the game
+              </button>
+              <button class="button button--ghost" type="button" onclick={leave}>Leave room</button>
+            </div>
+          {/if}
+          {#if !canStart && !spectating}
             <p class="meta">Liar&rsquo;s Dice needs at least {MIN_PLAYERS} connected players.</p>
           {/if}
         {:else if game}
-          {#if room.status === 'playing' && !imOut}
+          {#if room.status === 'playing' && !imOut && !spectating}
             <section aria-labelledby="hand-title">
               <h2 id="hand-title" class="side-title">Your dice</h2>
               {#key game.round}
@@ -181,6 +203,12 @@
                 Round {game.round} &middot; {game.totalDice} dice on the table &middot; ones are wild
               </p>
             </section>
+          {/if}
+
+          {#if spectating && room.status === 'playing'}
+            <p class="meta">
+              Round {game.round} &middot; {game.totalDice} dice on the table &middot; ones are wild
+            </p>
           {/if}
 
           {#if myTurn && room.status === 'playing'}
@@ -228,6 +256,8 @@
               </ol>
             </section>
             <p><a class="button" href="/games/liars-dice/">Back to the rooms</a></p>
+          {:else if spectating}
+            <p><a class="button button--ghost" href="/games/liars-dice/">Back to the rooms</a></p>
           {:else if !imOut}
             <div class="actions">
               {#if confirmingLeave}
@@ -282,6 +312,10 @@
     font-size: var(--step-3);
     font-weight: 800;
     line-height: var(--leading-tight);
+  }
+
+  .watching {
+    margin-bottom: var(--space-6);
   }
 
   .status__timer {

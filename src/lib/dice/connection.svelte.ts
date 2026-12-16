@@ -32,6 +32,8 @@ function assertNever(value: never): never {
 
 // Every `room` message is the full state for this player, so reconnecting
 // is just: new ticket, new socket, join again.
+// A spectator skips the ticket: it opens the socket straight away and sends
+// `watch`, and the server answers with the room with every hand hidden.
 export class DiceConnection {
   state = $state<ConnectionState>('connecting');
   room = $state<RoomView | null>(null);
@@ -43,13 +45,17 @@ export class DiceConnection {
   clockOffset = $state(0);
 
   readonly code: string;
+  readonly spectating: boolean;
+  readonly #watchUrl: string | null;
   #socket: WebSocket | null = null;
   #attempt = 0;
   #retryTimer: ReturnType<typeof setTimeout> | null = null;
   #stopped = false;
 
-  constructor(code: string) {
+  constructor(code: string, watchUrl: string | null = null) {
     this.code = code;
+    this.#watchUrl = watchUrl;
+    this.spectating = watchUrl !== null;
   }
 
   start(): void {
@@ -96,6 +102,11 @@ export class DiceConnection {
     if (this.#stopped) return;
     this.state = this.room ? 'reconnecting' : 'connecting';
 
+    if (this.#watchUrl) {
+      this.#connect(this.#watchUrl, [{ type: 'watch', payload: { code: this.code } }]);
+      return;
+    }
+
     // tickets are single-use, so get a new one each time
     let ticket: Ticket;
     try {
@@ -113,12 +124,19 @@ export class DiceConnection {
     }
     if (this.#stopped) return;
 
-    const socket = new WebSocket(ticket.url);
+    this.#connect(ticket.url, [
+      { type: 'auth', payload: { ticket: ticket.ticket } },
+      { type: 'join', payload: { code: this.code } }
+    ]);
+  }
+
+  // Opens the socket and sends `first` as soon as it's open.
+  #connect(url: string, first: ClientMessage[]): void {
+    const socket = new WebSocket(url);
     this.#socket = socket;
 
     socket.addEventListener('open', () => {
-      socket.send(JSON.stringify({ type: 'auth', payload: { ticket: ticket.ticket } } satisfies ClientMessage));
-      socket.send(JSON.stringify({ type: 'join', payload: { code: this.code } } satisfies ClientMessage));
+      for (const message of first) socket.send(JSON.stringify(message));
     });
 
     socket.addEventListener('message', (event) => {
@@ -146,6 +164,9 @@ export class DiceConnection {
   #handle(message: ServerMessage): void {
     switch (message.type) {
       case 'ready':
+      // chat messages only go to /chat sockets
+      case 'chat_history':
+      case 'chat_message':
         return;
       case 'room':
         this.room = message.payload;
