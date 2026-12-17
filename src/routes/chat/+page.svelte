@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
+  import { invalidateAll } from '$app/navigation';
   import { CHAT_MAX_LENGTH } from '@xuanye-zeng/arcade-core';
   import { ChatConnection } from '$lib/chat/connection.svelte';
   import type { PageProps } from './$types';
@@ -10,8 +11,33 @@
   const chat = new ChatConnection();
   onMount(() => {
     chat.start();
-    return () => chat.stop();
+    // Logging in as someone else in another tab changes the cookie, not this
+    // tab's socket. Coming back to the tab re-reads who is logged in.
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void invalidateAll();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      chat.stop();
+    };
   });
+
+  // The socket and the page disagree about who is logged in. Re-read the
+  // session first (the page may be the stale side), and only if the socket is
+  // still someone else, start over with a new ticket.
+  let checking = false;
+  $effect(() => {
+    if (!chat.me || userId === null || chat.me.userId === userId || checking) return;
+    checking = true;
+    void invalidateAll().then(() => {
+      checking = false;
+      if (chat.me && userId !== null && chat.me.userId !== userId) chat.restart();
+    });
+  });
+
+  // "You" is whoever the socket actually belongs to
+  const myId = $derived(chat.me?.userId ?? null);
 
   let text = $state('');
   let log: HTMLElement | undefined = $state();
@@ -85,9 +111,9 @@
       {:else}
         <ol class="messages">
           {#each chat.messages as message (message.id)}
-            <li class="message" class:message--mine={message.userId === userId}>
+            <li class="message" class:message--mine={message.userId === myId}>
               <p class="message__head">
-                <span class="message__who">{message.userId === userId ? 'You' : message.username}</span>
+                <span class="message__who">{message.userId === myId ? 'You' : message.username}</span>
                 <time datetime={message.sentAt}>{timeFormat.format(new Date(message.sentAt))}</time>
               </p>
               <p class="message__text">{message.text}</p>
@@ -110,7 +136,8 @@
       ></textarea>
       <div class="compose__row">
         <p id="message-hint" class="meta">
-          Enter to send, Shift+Enter for a new line. {remaining} characters left.
+          {#if chat.me}Posting as <strong>{chat.me.username}</strong>.{' '}{/if}Enter to send, Shift+Enter
+          for a new line. {remaining} characters left.
         </p>
         <button class="button" type="submit" disabled={text.trim().length === 0 || chat.state !== 'open'}>
           Send

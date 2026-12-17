@@ -34,6 +34,8 @@ export class ChatConnection {
   messages = $state<ChatMessage[]>([]);
   problem = $state<string | null>(null);
   fatal = $state<string | null>(null);
+  // who the server says this socket belongs to, from its `ready` message
+  me = $state<{ userId: number; username: string } | null>(null);
 
   #socket: WebSocket | null = null;
   #attempt = 0;
@@ -52,7 +54,16 @@ export class ChatConnection {
     if (this.#retryTimer) clearTimeout(this.#retryTimer);
     this.#socket?.close(1000, 'page closed');
     this.#socket = null;
+    this.me = null;
     this.state = 'closed';
+  }
+
+  // A new socket with a new ticket, e.g. after logging in as someone else in
+  // another tab. The messages stay on screen; the history comes again anyway.
+  restart(): void {
+    this.stop();
+    this.fatal = null;
+    this.start();
   }
 
   // false when there's no open socket to send on
@@ -135,6 +146,8 @@ export class ChatConnection {
         if (message.payload.code !== 'unauthorized') this.problem = message.payload.message;
         return;
       case 'ready':
+        this.me = message.payload;
+        return;
       case 'room':
         return;
       default:
